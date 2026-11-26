@@ -1,0 +1,2 @@
+-- Project: E-Commerce Sales and Customer Analytics
+-- Dataset: Online Retail II
