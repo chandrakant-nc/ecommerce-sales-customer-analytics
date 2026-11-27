@@ -1,5 +1,8 @@
-data/*.csv
-data/*.xlsx
+data/**/*.csv
+data/**/*.xlsx
+data/**/*.parquet
+data/**/*.zip
 .ipynb_checkpoints/
+notebooks/*.py
 __pycache__/
 .env
