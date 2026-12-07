@@ -1,3 +1,4 @@
+
 SELECT table_name
 
 FROM information_schema.tables
@@ -160,6 +161,8 @@ GROUP BY 1
 ORDER BY total_revenue DESC
 
 LIMIT 10;
+
+
 
 SELECT
 
