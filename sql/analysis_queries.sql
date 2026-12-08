@@ -1,3 +1,9 @@
+-- =====================================================
+-- OLIST E-COMMERCE ANALYTICS
+-- SQL BUSINESS ANALYSIS
+-- =====================================================
+
+
 
 SELECT table_name
 
@@ -61,6 +67,10 @@ FROM pg_indexes
 WHERE schemaname = 'public'
 ORDER BY tablename, indexname;
 
+-- Q1: Overall Business KPIs
+-- Business Question:
+-- What is the overall revenue, orders and customers?
+
 SELECT
     SUM(oi.price) AS total_revenue,
 
@@ -83,6 +93,10 @@ JOIN customers c
     ON o.customer_id = c.customer_id
 
 WHERE o.order_status = 'delivered';
+
+-- Q2: Monthly Revenue and MoM Growth
+-- Business Question:
+-- How does monthly revenue change over time?
 
 WITH monthly_sales AS (
 
@@ -130,6 +144,10 @@ FROM monthly_sales
 
 ORDER BY month;
 
+-- Q3: Top 10 Product Categories
+-- Business Question:
+-- Which categories generate the highest revenue?
+
 SELECT
 
     COALESCE(
@@ -162,7 +180,9 @@ ORDER BY total_revenue DESC
 
 LIMIT 10;
 
-
+-- Q4: Revenue by Customer State
+-- Business Question:
+-- Which states contribute the highest revenue?
 
 SELECT
 
@@ -188,6 +208,12 @@ WHERE o.order_status = 'delivered'
 GROUP BY c.customer_state
 
 ORDER BY total_revenue DESC;
+
+
+-- Q5: Top 5 Categories in Each State
+-- Business Question:
+-- Which categories perform best in each state?
+
 
 WITH category_state_revenue AS (
 
@@ -238,7 +264,7 @@ ranked_categories AS (
         ) AS category_rank
 
     FROM category_state_revenue
-
+ 
 )
 
 SELECT *
@@ -247,7 +273,15 @@ FROM ranked_categories
 
 WHERE category_rank <= 5
 
-ORDER BY customer_state, category_rank;
+ORDER BY customer_state, category_rank;  
+
+
+
+-- Q6: Top 10 Sellers
+-- Business Question:
+-- Which sellers generate the highest revenue?
+
+
 
 SELECT
 
@@ -273,72 +307,12 @@ ORDER BY total_revenue DESC
 
 LIMIT 10;
 
-SELECT
 
-    c.customer_state,
+-- Q7: Delivery Performance by State
+-- Business Question:
+-- Which states experience the longest delivery times?
 
-    -- Average delivery time in days
-    ROUND(
-        AVG(
-            EXTRACT(
-                EPOCH FROM (
-                    o.order_delivered_customer_date -
-                    o.order_purchase_timestamp
-                )
-            ) / 86400
-        )::numeric,
-        2
-    ) AS avg_delivery_days,
 
-    -- Percentage of late deliveries
-    ROUND(
-        (
-            100.0 * AVG(
-                CASE
-                    WHEN o.order_delivered_customer_date >
-                         o.order_estimated_delivery_date
-                    THEN 1
-                    ELSE 0
-                END
-            )
-        )::numeric,
-        2
-    ) AS late_percentage,
-
-    -- Total delivered orders
-SELECT
-
-    c.customer_state,
-
-    -- Average delivery time in days
-    ROUND(
-        AVG(
-            EXTRACT(
-                EPOCH FROM (
-                    o.order_delivered_customer_date -
-                    o.order_purchase_timestamp
-                )
-            ) / 86400
-        )::numeric,
-        2
-    ) AS avg_delivery_days,
-
-    -- Late delivery percentage
-    ROUND(
-        (
-            100.0 * AVG(
-                CASE
-                    WHEN o.order_delivered_customer_date >
-                         o.order_estimated_delivery_date
-                    THEN 1
-                    ELSE 0
-                END
-            )
-        )::numeric,
-        2
-    ) AS late_percentage,
-
-    -- Total delivered orders
  SELECT
     c.customer_state,
 
@@ -384,6 +358,13 @@ GROUP BY c.customer_state
 
 ORDER BY avg_delivery_days DESC;
 
+
+
+-- Q8: Late Delivery vs Review Score
+-- Business Question:
+-- Is late delivery associated with lower ratings?
+
+
 SELECT
 
     CASE
@@ -417,6 +398,15 @@ GROUP BY 1
 
 ORDER BY 1;
 
+
+
+-- Q9: Payment Type Share
+-- Business Question:
+-- Which payment methods are most popular?
+
+
+
+
 SELECT
 
     payment_type,
@@ -426,7 +416,7 @@ SELECT
     ROUND(
         (
             100.0 * COUNT(*) /
-            SUM(COUNT(*)) OVER ()
+            SUM(COUNT(*)) OVER () --over() calculates the entire transactions count 
         )::numeric,
         2
     ) AS payment_percentage
@@ -436,6 +426,12 @@ FROM payments
 GROUP BY payment_type
 
 ORDER BY total_transactions DESC;
+
+
+-- Q10: Repeat vs One-Time Customers
+-- Business Question:
+-- How many customers purchase repeatedly?
+
 
 WITH customer_orders AS (
 
@@ -483,6 +479,9 @@ GROUP BY 1
 
 ORDER BY total_customers DESC;
 
+
+
+
 WITH customer_orders AS (
 
     SELECT
@@ -520,6 +519,12 @@ SELECT
     ) AS repeat_customer_percentage
 
 FROM customer_orders;
+
+
+-- Q11: Cumulative Revenue
+-- Business Question:
+-- What is the accumulated revenue over time?
+
 
 WITH monthly_revenue AS (
 
@@ -565,6 +570,13 @@ FROM monthly_revenue
 
 ORDER BY month;
 
+
+
+-- Q12: Customer Acquisition Cohorts
+-- Business Question:
+-- How many new customers are acquired monthly?
+
+
 WITH customer_first_purchase AS (
 
     SELECT
@@ -598,6 +610,13 @@ FROM customer_first_purchase
 GROUP BY 1
 
 ORDER BY 1;
+
+
+
+-- Q13: Customer Value Deciles
+-- Business Question:
+-- How is revenue distributed across customer values?
+
 
 WITH customer_lifetime_value AS (
 
@@ -639,97 +658,3 @@ FROM customer_lifetime_value
 ORDER BY customer_decile, lifetime_revenue DESC;
 
 
--- =====================================================
--- OLIST E-COMMERCE ANALYTICS
--- SQL BUSINESS ANALYSIS
--- =====================================================
-
--- Q1: Overall Business KPIs
--- Business Question:
--- What is the overall revenue, orders and customers?
-
--- [Paste Step 48 query here]
-
-
--- Q2: Monthly Revenue and MoM Growth
--- Business Question:
--- How does monthly revenue change over time?
-
--- [Paste Step 49 query here]
-
-
--- Q3: Top 10 Product Categories
--- Business Question:
--- Which categories generate the highest revenue?
-
--- [Paste Step 50 query here]
-
-
--- Q4: Revenue by Customer State
--- Business Question:
--- Which states contribute the highest revenue?
-
--- [Paste Step 51 query here]
-
-
--- Q5: Top 5 Categories in Each State
--- Business Question:
--- Which categories perform best in each state?
-
--- [Paste Step 52 query here]
-
-
--- Q6: Top 10 Sellers
--- Business Question:
--- Which sellers generate the highest revenue?
-
--- [Paste Step 53 query here]
-
-
--- Q7: Delivery Performance by State
--- Business Question:
--- Which states experience the longest delivery times?
-
--- [Paste Step 54 query here]
-
-
--- Q8: Late Delivery vs Review Score
--- Business Question:
--- Is late delivery associated with lower ratings?
-
--- [Paste Step 55 query here]
-
-
--- Q9: Payment Type Share
--- Business Question:
--- Which payment methods are most popular?
-
--- [Paste Step 56 query here]
-
-
--- Q10: Repeat vs One-Time Customers
--- Business Question:
--- How many customers purchase repeatedly?
-
--- [Paste Step 57 query here]
-
-
--- Q11: Cumulative Revenue
--- Business Question:
--- What is the accumulated revenue over time?
-
--- [Paste Step 58 query here]
-
-
--- Q12: Customer Acquisition Cohorts
--- Business Question:
--- How many new customers are acquired monthly?
-
--- [Paste Step 59 query here]
-
-
--- Q13: Customer Value Deciles
--- Business Question:
--- How is revenue distributed across customer values?
-
--- [Paste Step 60 query here]
